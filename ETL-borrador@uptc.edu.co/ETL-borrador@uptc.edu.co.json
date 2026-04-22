@@ -1,0 +1,41 @@
+{
+  "name" : "ETL-borrador@uptc.edu.co",
+  "jobMode" : "VISUAL",
+  "description" : "",
+  "role" : "arn:aws:iam::971951985683:role/AWSGlueServiceRole-etl-borrador",
+  "executionProperty" : {
+    "maxConcurrentRuns" : 1
+  },
+  "command" : {
+    "name" : "glueetl",
+    "scriptLocation" : "s3://aws-glue-assets-971951985683-us-east-2/scripts/ETL-borrador@uptc.edu.co.py",
+    "pythonVersion" : "3"
+  },
+  "defaultArguments" : {
+    "--enable-metrics" : "true",
+    "--enable-spark-ui" : "true",
+    "--spark-event-logs-path" : "s3://aws-glue-assets-971951985683-us-east-2/sparkHistoryLogs/",
+    "--enable-job-insights" : "true",
+    "--enable-observability-metrics" : "true",
+    "--conf" : "spark.eventLog.rolling.enabled=true",
+    "--enable-glue-datacatalog" : "true",
+    "--job-bookmark-option" : "job-bookmark-disable",
+    "--job-language" : "python",
+    "--TempDir" : "s3://aws-glue-assets-971951985683-us-east-2/temporary/"
+  },
+  "maxRetries" : 0,
+  "allocatedCapacity" : 10,
+  "timeout" : 480,
+  "maxCapacity" : 10.0,
+  "glueVersion" : "4.0",
+  "numberOfWorkers" : 10,
+  "workerType" : "G.1X",
+  "executionClass" : "STANDARD",
+  "codeGenConfigurationNodes" : "{\"node-1776829921642\":{\"CatalogSource\":{\"Database\":\"db_etl_borrador\",\"Name\":\"AWS Glue Data Catalog\",\"PartitionPredicate\":\"\",\"Table\":\"input_ventas\"}},\"node-1776703130189\":{\"Filter\":{\"Filters\":[{\"Negated\":false,\"Operation\":\"REGEX\",\"Values\":[{\"Type\":\"CONSTANT\",\"Value\":[\"^(?!NaN$|null$|^$).+\"]},{\"Type\":\"COLUMNEXTRACTED\",\"Value\":[\"customer_age_number\"]}]}],\"Inputs\":[\"node-1776697547893\"],\"LogicalOperator\":\"AND\",\"Name\":\"Filter\"}},\"node-1776721332426\":{\"SparkSQL\":{\"Inputs\":[\"node-1776720683474\"],\"Name\":\"SQL Query\",\"OutputSchemas\":[{\"Columns\":[{\"Name\":\"is_fraud_flag\",\"Type\":\"boolean\"},{\"Name\":\"tr4_total_amount\",\"Type\":\"double\"},{\"Name\":\"sale_id\",\"Type\":\"string\"},{\"Name\":\"country_name\",\"Type\":\"string\"},{\"Name\":\"tr3_sale_date_at\",\"Type\":\"timestamp\"},{\"Name\":\"customer_age_number\",\"Type\":\"double\"}]}],\"SqlAliases\":[{\"Alias\":\"myDataSource\",\"From\":\"node-1776720683474\"}],\"SqlQuery\":\"select * from myDataSource where is_fraud_flag = false\"}},\"node-1776722392122\":{\"S3GlueParquetTarget\":{\"AutoDataQuality\":{\"EvaluationContext\":\"EvaluateDataQuality_node1776724857023\",\"IsEnabled\":true},\"Compression\":\"snappy\",\"Inputs\":[\"node-1776724026022\"],\"Name\":\"Amazon S3\",\"NumberTargetPartitions\":\"0\",\"PartitionKeys\":[],\"Path\":\"s3://etl-borrador-uptc/output/\",\"SchemaChangePolicy\":{\"Database\":\"db_etl_borrador\",\"EnableUpdateCatalog\":true,\"Table\":\"output_ventas\",\"UpdateBehavior\":\"UPDATE_IN_DATABASE\"}}},\"node-1776697374245\":{\"SelectFromCollection\":{\"Index\":0,\"Inputs\":[\"node-1776658154407\"],\"Name\":\"Select From Collection\"}},\"node-1776704360012\":{\"DropFields\":{\"Inputs\":[\"node-1776717724750\"],\"Name\":\"Drop Fields\",\"Paths\":[[\"observations_desc\"]]}},\"node-1776720683474\":{\"DropDuplicates\":{\"Columns\":[],\"Inputs\":[\"node-1776704360012\"],\"Name\":\"Drop Duplicates\"}},\"node-1776697547893\":{\"ApplyMapping\":{\"Inputs\":[\"node-1776697374245\"],\"Mapping\":[{\"Dropped\":false,\"FromPath\":[\"venta_id\"],\"FromType\":\"string\",\"ToKey\":\"sale_id\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"fecha_iso\"],\"FromType\":\"string\",\"ToKey\":\"tr3_sale_date_at\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"monto_total_local\"],\"FromType\":\"string\",\"ToKey\":\"tr4_total_amount\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"flag_fraude\"],\"FromType\":\"string\",\"ToKey\":\"is_fraud_flag\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"cliente_edad_pii\"],\"FromType\":\"string\",\"ToKey\":\"customer_age_number\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"pais_venta\"],\"FromType\":\"string\",\"ToKey\":\"country_name\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"observaciones\"],\"FromType\":\"string\",\"ToKey\":\"observations_desc\",\"ToType\":\"string\"}],\"Name\":\"Change Schema\"}},\"node-1776717724750\":{\"ApplyMapping\":{\"Inputs\":[\"node-1776703130189\"],\"Mapping\":[{\"Dropped\":false,\"FromPath\":[\"is_fraud_flag\"],\"FromType\":\"string\",\"ToKey\":\"is_fraud_flag\",\"ToType\":\"boolean\"},{\"Dropped\":false,\"FromPath\":[\"tr4_total_amount\"],\"FromType\":\"string\",\"ToKey\":\"tr4_total_amount\",\"ToType\":\"double\"},{\"Dropped\":false,\"FromPath\":[\"observations_desc\"],\"FromType\":\"string\",\"ToKey\":\"observations_desc\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"sale_id\"],\"FromType\":\"string\",\"ToKey\":\"sale_id\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"country_name\"],\"FromType\":\"string\",\"ToKey\":\"country_name\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"tr3_sale_date_at\"],\"FromType\":\"string\",\"ToKey\":\"tr3_sale_date_at\",\"ToType\":\"timestamp\"},{\"Dropped\":false,\"FromPath\":[\"customer_age_number\"],\"FromType\":\"string\",\"ToKey\":\"customer_age_number\",\"ToType\":\"double\"}],\"Name\":\"Change Schema\"}},\"node-1776724026021\":{\"EvaluateDataQualityMultiFrame\":{\"AdditionalDataSources\":{},\"AdditionalOptions\":{\"observations.scope\":\"NONE\",\"performanceTuning.caching\":\"CACHE_NOTHING\"},\"Inputs\":[\"node-1776721642744\"],\"Name\":\"EvaluateDataQualityMultiFrame\",\"PublishingOptions\":{\"CloudWatchMetricsEnabled\":false,\"EvaluationContext\":\"EvaluateDataQuality_node1776717699204\",\"ResultsPublishingEnabled\":true,\"ResultsS3Prefix\":\"\"},\"Ruleset\":\"Rules = [\\r\\n    # Regla 1: Verifica que el 100% de los valores en la columna de edad no sean nulos\\r\\n    Completeness \\\"customer_age_number\\\" >= 1.0,\\r\\n\\r\\n    # Regla 2: Verifica que todos los IDs de venta sean únicos (100% de unicidad)\\r\\n    Uniqueness \\\"sale_id\\\" = 1.0,\\r\\n\\r\\n    # Regla 3: Verifica que la edad esté en el rango de 18 a 100 años\\r\\n    ColumnValues \\\"customer_age_number\\\" between 18 and 100,\\r\\n\\r\\n    # Regla 4: Verifica que la fecha tenga el formato YYYY-MM-DD\\r\\n    ColumnValues \\\"tr3_sale_date_at\\\" between \\\"2000-01-01\\\" and \\\"2099-12-31\\\"\\r\\n]\\r\\n\\r\\n\",\"StopJobOnFailureOptions\":{}}},\"node-1776724026022\":{\"SelectFromCollection\":{\"Index\":0,\"Inputs\":[\"node-1776724026021\"],\"Name\":\"originalData\"}},\"node-1776658154407\":{\"CustomCode\":{\"ClassName\":\"MyTransform\",\"Code\":\"from pyspark.sql.functions import trim, col, when\\nfrom awsglue.dynamicframe import DynamicFrame, DynamicFrameCollection\\n\\nddf = list(dfc.values())[0]\\ndf = ddf.toDF()\\n\\ncolumnas_string = [f.name for f in df.schema.fields \\n                   if str(f.dataType) == \\\"StringType()\\\"]\\n\\nfor c in columnas_string:\\n     df = df.withColumn(c, when(col(c).isNotNull(), trim(col(c))).otherwise(col(c)))\\n\\nresult = DynamicFrame.fromDF(df, glueContext, \\\"trim_all\\\")\\nreturn DynamicFrameCollection({\\\"trim_all\\\": result}, glueContext)\",\"Inputs\":[\"node-1776829921642\"],\"Name\":\"Custom Transform\",\"OutputSchemas\":[{\"Columns\":[{\"Name\":\"venta_id\",\"Type\":\"string\"},{\"Name\":\"fecha_iso\",\"Type\":\"string\"},{\"Name\":\"monto_total_local\",\"Type\":\"string\"},{\"Name\":\"flag_fraude\",\"Type\":\"string\"},{\"Name\":\"cliente_edad_pii\",\"Type\":\"string\"},{\"Name\":\"pais_venta\",\"Type\":\"string\"},{\"Name\":\"observaciones\",\"Type\":\"string\"}]}]}},\"node-1776721642744\":{\"Filter\":{\"Filters\":[{\"Negated\":false,\"Operation\":\"GTE\",\"Values\":[{\"Type\":\"COLUMNEXTRACTED\",\"Value\":[\"customer_age_number\"]},{\"Type\":\"CONSTANT\",\"Value\":[\"20\"]}]},{\"Negated\":false,\"Operation\":\"LTE\",\"Values\":[{\"Type\":\"COLUMNEXTRACTED\",\"Value\":[\"customer_age_number\"]},{\"Type\":\"CONSTANT\",\"Value\":[\"40\"]}]}],\"Inputs\":[\"node-1776721332426\"],\"LogicalOperator\":\"AND\",\"Name\":\"Filter\"}}}",
+  "sourceControlDetails" : {
+    "provider" : "GITHUB",
+    "repository" : "etl-borrador",
+    "branch" : "etl",
+    "folder" : "ETL-borrador@uptc.edu.co"
+  }
+}
